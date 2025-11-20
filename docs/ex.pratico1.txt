@@ -1,0 +1,302 @@
+Disciplina de Modelagem Estatística
+Primeira Lista Prática para Nota
+Roberto S. Santolin
+04/10/2025
+
+Dicionário de Variáveis – Amostra PNADc (MG)
+O banco foi construído a partir da PNAD Contínua, restrito a Minas Gerais (4º tri/2023).
+Selecionou-se 2.000 indivíduos por amostragem estratificada com probabilidades proporcionais aos pesos do IBGE, garantindo representatividade aproximada da população mineira.
+Table 1: Dicionário das variáveis utilizadas na amostra
+da PNADc (MG)
+Variável
+
+Tipo
+
+Descrição/Significado
+
+Codificação/Valores
+
+logsalh
+
+numérica
+
+log(salario_hora); contínua.
+
+idade
+
+numérica
+
+idade2
+
+numérica
+
+mulher
+n_pess_dom
+
+dummy
+numérica
+
+instrucao
+
+categórica
+
+Logaritmo do salário-hora
+do indivíduo.
+Idade em anos; efeito linear
+do ciclo de vida.
+Idade ao quadrado; efeito
+não linear (curvatura).
+Gênero feminino.
+Número de pessoas no
+domicílio.
+Nível de instrução mais elevado alcançado.
+
+Inteiro (anos).
+𝑖𝑑𝑎𝑑𝑒2 .
+1 = mulher; 0 = homem.
+Inteiro >= 1.
+1=Fund. incompleto/sem instr.;
+2=Fund. completo; 3=Médio incompleto; 4=Médio completo;
+5=Superior incompleto; 6=Superior completo; 7=Pós-graduação.
+continua na próxima página
+
+1
+
+Variável
+
+Tipo
+
+Descrição/Significado
+
+Codificação/Valores
+
+ramo
+
+categórica
+
+Setor/ramo de atividade
+econômica do trabalho principal.
+
+rm
+
+dummy
+
+nao_branco
+
+dummy
+
+urbano
+
+dummy
+
+pess_ocup
+
+dummy
+
+form
+
+dummy
+
+Residência em Região
+Metropolitana.
+Cor/raça não branca (pretos, pardos, amarelos, indígenas).
+Situação do domicílio urbana.
+Condição de ocupação na
+semana de referência.
+Vínculo formal (carteira
+assinada ou servidor
+público).
+
+01=Agropecuária; 02=Ind. extrativa; 03=Ind. transformação;
+04=Eletricidade/gás/água;
+05=Construção; 06=Comércio; 07=Transporte/correio;
+08=Informação/comunicação;
+09=Financeiras/seguros;
+10=Imobiliárias; 11=Administração pública; 12=Educação/saúde/serviços.
+1 = RM; 0 = não RM.
+1 = não branco; 0 = branco.
+
+1 = urbano; 0 = rural.
+1 = ocupado; 0 = não ocupado.
+1 = formal; 0 = informal.
+
+Exercício – Modelo de Regressão Salarial
+Estamos interessados em estimar os determinantes do logaritmo do salário-hora dos
+trabalhadores mineiros, a partir da PNAD Contínua (4º tri/2023). O modelo teórico pode
+ser escrito como:
+ln(𝑤𝑖 ) = 𝛽0 + 𝛽1 𝑖𝑑𝑎𝑑𝑒𝑖 + 𝛽2 𝑖𝑑𝑎𝑑𝑒2𝑖 + 𝛽3 𝑚𝑢𝑙ℎ𝑒𝑟𝑖 + ...
++ ∑ 𝛾𝑗 𝑖𝑛𝑠𝑡𝑟𝑢𝑐𝑎𝑜𝑖𝑗 + ∑ 𝛿𝑘 𝑟𝑎𝑚𝑜𝑖𝑘 + ...
+𝑗
+
+𝑘
+
++ 𝛽4 𝑟𝑚𝑖 + 𝛽5 𝑛𝑎𝑜_𝑏𝑟𝑎𝑛𝑐𝑜𝑖 + 𝛽6 𝑢𝑟𝑏𝑎𝑛𝑜𝑖 + 𝛽7 𝑓𝑜𝑟𝑚𝑖 + 𝜀𝑖 .
+onde:
+• ln(𝑤𝑖 ) é o logaritmo do salário-hora do indivíduo 𝑖;
+• 𝑖𝑑𝑎𝑑𝑒𝑖 e 𝑖𝑑𝑎𝑑𝑒2𝑖 capturam o efeito do ciclo de vida nos salários;
+• 𝑚𝑢𝑙ℎ𝑒𝑟𝑖 é uma variável indicadora para gênero feminino;
+
+2
+
+• 𝑖𝑛𝑠𝑡𝑟𝑢𝑐𝑎𝑜𝑖𝑗 são dummies para níveis de escolaridade;
+• 𝑟𝑎𝑚𝑜𝑖𝑘 são dummies para setores de atividade econômica;
+• 𝑟𝑚𝑖 indica residência em Região Metropolitana;
+• 𝑛𝑎𝑜_𝑏𝑟𝑎𝑛𝑐𝑜𝑖 identifica cor/raça não branca;
+• 𝑢𝑟𝑏𝑎𝑛𝑜𝑖 indica residência em área urbana;
+• 𝑓𝑜𝑟𝑚𝑖 indica vínculo formal de trabalho;
+• 𝜀𝑖 é o termo de erro.
+Estamos estimando os retornos da educação, da experiência (idade), das características demográficas e locacionais, bem como o prêmio pela formalização e
+pelo setor de atividade, sobre os salários-hora.
+
+Estimação do modelo de regressão
+# Carregar o banco de dados
+load("banco.RData")
+# Estimando a regressão do log do salário-hora
+modelo_sal <- lm(
+logsalh ~ idade + I(idade^2) + mulher + instrucao + ramo +
+rm + nao_branco + urbano + form,
+data = banco
+)
+# Resumo dos resultados
+summary(modelo_sal)
+##
+## Call:
+## lm(formula = logsalh ~ idade + I(idade^2) + mulher + instrucao +
+##
+ramo + rm + nao_branco + urbano + form, data = banco)
+##
+## Residuals:
+##
+Min
+1Q
+Median
+3Q
+Max
+## -2.13155 -0.35289 -0.05564 0.32798 2.97133
+##
+## Coefficients:
+##
+Estimate Std. Error t value Pr(>|t|)
+3
+
+## (Intercept) 1.2451706 0.2747174
+4.533 6.61e-06 ***
+## idade
+0.0255505 0.0086111
+2.967 0.003085 **
+## I(idade^2) -0.0002071 0.0001007 -2.058 0.039894 *
+## mulher
+-0.2237332 0.0467876 -4.782 2.03e-06 ***
+## instrucao2
+0.3767678 0.2035187
+1.851 0.064455 .
+## instrucao3
+0.4228218 0.2103898
+2.010 0.044758 *
+## instrucao4
+0.4815081 0.2129921
+2.261 0.024015 *
+## instrucao5
+0.5747440 0.2036667
+2.822 0.004877 **
+## instrucao6
+0.7863814 0.2199015
+3.576 0.000367 ***
+## instrucao7
+1.2393732 0.2067222
+5.995 2.93e-09 ***
+## ramo02
+0.0315832 0.0882799
+0.358 0.720604
+## ramo03
+-0.0323814 0.0946948 -0.342 0.732464
+## ramo04
+-0.0888297 0.0854321 -1.040 0.298724
+## ramo05
+-0.0969489 0.1075277 -0.902 0.367499
+## ramo06
+-0.2303957 0.1155657 -1.994 0.046491 *
+## ramo07
+0.0379469 0.1015910
+0.374 0.708844
+## ramo08
+0.2697333 0.1202284
+2.244 0.025104 *
+## ramo09
+0.1417685 0.0970186
+1.461 0.144293
+## ramo10
+0.1384140 0.1267618
+1.092 0.275157
+## ramo11
+-0.0596934 0.1104297 -0.541 0.588946
+## ramo12
+0.4575987 0.6076556
+0.753 0.451611
+## rm
+0.2825913 0.0459749
+6.147 1.18e-09 ***
+## nao_branco -0.1542929 0.0416003 -3.709 0.000221 ***
+## urbano
+0.1489820 0.0740229
+2.013 0.044446 *
+## form
+0.0442179 0.0430424
+1.027 0.304548
+## --## Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 0.5927 on 908 degrees of freedom
+##
+(1065 observations deleted due to missingness)
+## Multiple R-squared: 0.3769, Adjusted R-squared: 0.3605
+## F-statistic: 22.89 on 24 and 908 DF, p-value: < 2.2e-16
+RESPONDA
+
+Questão 1 – Regressão Simples: Educação e Salário
+Estime uma regressão do logaritmo do salário-hora (logsalh) apenas sobre a variável de
+instrução (instrucao).
+Interprete:
+- Os coeficientes associado à instrução são significativos?
+- O que significa, em termos salariais, a diferença entre níveis de educação?
+
+4
+
+Questão 2 – Regressão Múltipla: Controlando por Outras Variáveis
+Estime o modelo completo e depois Interprete:
+• Compare o coeficiente de instrucao aqui com o da regressão da Questão 1.
+• Por que houve diferença?
+• Qual a importância de controlar idade, sexo e setor?
+
+Questão 3 – Experiência e Ciclo de Vida
+Analise os coeficientes de idade e I(idade^2) no modelo múltiplo.
+Interprete:
+• O que a forma quadrática sugere sobre o ciclo de vida dos salários?
+• Em que idade o rendimento máximo é alcançado?
+
+Questão 4 – Testando Heterocedasticidade
+Aplique o teste de Breusch-Pagan.
+Interprete:
+- Qual a hipótese nula do teste?
+- O resultado indica heterocedasticidade?
+- O que isso implica para os erros-padrão tradicionais?
+
+Questão 5 – Erros-Padrão Robustos
+Reestime o modelo com erros-padrão robustos.
+Interprete:
+- Compare com os erros-padrão da regressão tradicional.
+- Algum coeficiente deixou de ser significativo?
+- O que aprendemos sobre robustez?
+
+Questão 6 – Previsão de Salário-Hora
+Utilize o modelo múltiplo para prever o salário-hora de um indivíduo com as seguintes
+características:
+- 30 anos, mulher, superior completo (instrucao = 6), setor 08 (informação/comunicação),
+residente em RM, não branco, urbano e formal.
+Interprete:
+- Qual é o log-salário e o salário-hora previsto?
+- Compare com a média da amostra (mean(exp(banco$logsalh))).
+- O que isso mostra sobre o uso de regressões para previsão?
+
+5
+
+

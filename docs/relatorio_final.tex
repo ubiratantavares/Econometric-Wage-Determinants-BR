@@ -1,0 +1,137 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault} % Define a fonte padrão como Sans-Serif (Arial-like)
+\usepackage{setspace}
+\onehalfspacing % Espaçamento de 1,5
+\usepackage{geometry}
+\geometry{a4paper, left=3cm, right=2cm, top=3cm, bottom=2cm}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+
+\title{\textbf{Análise Econométrica dos Determinantes Salariais em Minas Gerais}}
+\author{Relatório Técnico}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introdução}
+
+Este relatório apresenta uma análise econométrica dos determinantes do salário-hora no estado de Minas Gerais, utilizando dados da Pesquisa Nacional por Amostra de Domicílios Contínua (PNADc) referente ao 4º trimestre de 2023. O objetivo principal é estimar e interpretar os retornos da educação, da experiência (ciclo de vida) e de outras características demográficas e locacionais sobre os rendimentos do trabalho.
+
+A análise baseia-se na equação de salários de Mincer, onde o logaritmo do salário é explicado por variáveis de capital humano (escolaridade e experiência) e variáveis de controle (gênero, raça, setor de atividade, etc.). O estudo busca responder a questões fundamentais sobre a estrutura salarial, como a existência de prêmios por escolaridade, a forma da curva de rendimentos ao longo da vida e a robustez das estimativas frente a problemas econométricos como a heterocedasticidade.
+
+Para garantir a transparência e a replicabilidade dos resultados apresentados neste relatório, todo o código fonte, incluindo scripts de processamento de dados e modelos econométricos, está disponível publicamente no repositório do GitHub: \url{https://github.com/ubiratantavares/Econometric-Wage-Determinants-BR}.
+
+\newpage
+
+\section{Metodologia}
+
+A metodologia empregada consiste na estimação de modelos de regressão linear utilizando o método dos Mínimos Quadrados Ordinários (MQO/OLS). A análise foi implementada em linguagem Python, utilizando a biblioteca \textit{statsmodels} para a estimação estatística.
+
+O procedimento analítico foi dividido em seis etapas sequenciais:
+\begin{enumerate}
+    \item \textbf{Regressão Simples:} Estimação do impacto bruto da escolaridade no salário.
+    \item \textbf{Regressão Múltipla:} Inclusão de variáveis de controle para mitigar o viés de variável omitida.
+    \item \textbf{Análise do Ciclo de Vida:} Interpretação dos coeficientes de idade e idade ao quadrado.
+    \item \textbf{Teste de Heterocedasticidade:} Aplicação do teste de Breusch-Pagan para verificar a constância da variância dos erros.
+    \item \textbf{Erros-Padrão Robustos:} Reestimação do modelo utilizando matriz de covariância robusta (HC1) para correção de inferência.
+    \item \textbf{Previsão:} Utilização do modelo ajustado para prever o salário de um perfil específico.
+\end{enumerate}
+
+O modelo teórico geral estimado é dado por:
+\begin{align*}
+\ln(w_i) &= \beta_0 + \beta_1 \text{idade}_i + \beta_2 \text{idade}^2_i + \beta_3 \text{mulher}_i + \beta_4 \text{rm}_i \\
+&\quad + \beta_5 \text{nao\_branco}_i + \beta_6 \text{urbano}_i + \beta_7 \text{form}_i \\
+&\quad + \sum_{j} \gamma_j \text{instrucao}_{ij} + \sum_{k} \delta_k \text{ramo}_{ik} + \varepsilon_i
+\end{align*}
+
+Onde:
+
+\begin{itemize}
+    \item $\ln(w_i)$ é o logaritmo do salário-hora do indivíduo $i$;
+    \item $\text{idade}_i$ e $\text{idade}^2_i $ capturam o efeito do ciclo de vida nos salários;
+    \item $\text{mulher}_i$ é uma variável indicadora para gênero feminino;
+    \item $\text{instrucao}_{ij}$ são \textit{dummies} para níveis de escolaridade;
+    \item $\text{ramo}_ik$ são \textit{dummies }para setores de atividade econômica;
+    \item $\text{rm}_i$ indica residência em Região Metropolitana;
+    \item $\text{nao\_branco}_i$ identifica cor/raça não branca;
+    \item $\text{urbano}_i$ indica residência em área urbana;
+    \item $\text{form}_i$ indica vínculo formal de trabalho;
+    \item $\varepsilon_i$ é o termo de erro.
+\end{itemize}
+
+\section{Resultados e Discussões}
+
+\subsection{Regressão Simples: Educação e Salário (Questão 1)}
+Inicialmente, estimou-se um modelo onde o logaritmo do salário-hora depende apenas do nível de instrução.
+Os resultados indicaram que todos os coeficientes associados aos níveis de instrução são estatisticamente significativos (p-valor $<$ 0.05). Observou-se uma relação monotônica crescente: quanto maior o nível de escolaridade, maior o prêmio salarial em relação à categoria base (Fundamental incompleto/sem instrução).
+
+\subsection{Regressão Múltipla e Controles (Questão 2)}
+Ao estimar o modelo completo, controlando por idade, gênero, raça, setor e região, observou-se uma mudança na magnitude dos coeficientes de instrução.
+
+\textbf{Comparação e Viés:}
+Comparando com a regressão simples, os coeficientes de instrução na regressão múltipla diminuíram em magnitude. Essa diferença ocorre devido ao \textbf{Viés de Variável Omitida} presente na regressão simples. Na primeira análise, a variável instrução capturava não apenas o efeito da educação, mas também o efeito de outras variáveis correlacionadas a ela (como setor de atividade ou raça) que também influenciam o salário.
+
+\textbf{Importância dos Controles:}
+A inclusão de controles é fundamental para isolar o efeito \textit{ceteris paribus} da educação.
+\begin{itemize}
+    \item \textbf{Idade:} Controla pelo acúmulo de experiência.
+    \item \textbf{Sexo e Raça:} Capturam diferenciais estruturais ou discriminação.
+    \item \textbf{Setor:} Controla por diferenciais de produtividade específicos de cada indústria.
+\end{itemize}
+
+\newpage
+
+\subsection{Experiência e Ciclo de Vida (Questão 3)}
+A análise dos coeficientes de idade revelou um termo linear positivo ($\beta_{idade} > 0$) e um termo quadrático negativo ($\beta_{idade^2} < 0$).
+
+\textbf{Interpretação:}
+O termo quadrático negativo indica que a função salário-idade tem o formato de uma parábola com concavidade para baixo (U invertido). Economicamente, isso sugere que os salários crescem com a experiência a taxas decrescentes, atingem um pico e, posteriormente, tendem a estagnar ou declinar, refletindo a depreciação do capital humano em idades avançadas.
+
+\textbf{Ponto de Máximo:}
+O rendimento máximo estimado é alcançado aproximadamente aos \textbf{61,7 anos} de idade.
+
+\subsection{Teste de Heterocedasticidade (Questão 4)}
+Aplicou-se o teste de Breusch-Pagan aos resíduos do modelo múltiplo.
+\begin{itemize}
+    \item \textbf{Hipótese Nula ($H_0$):} Homocedasticidade (variância constante).
+    \item \textbf{Resultado:} O p-valor do teste foi inferior a 0.05 (significativo).
+\end{itemize}
+\textbf{Conclusão:} Rejeita-se a hipótese nula. Há evidências estatísticas de heterocedasticidade. Isso implica que os erros-padrão tradicionais do OLS são viesados e inconsistentes para a inferência estatística (testes t e F podem ser inválidos), embora os estimadores dos coeficientes continuem não viesados.
+
+\subsection{Erros-Padrão Robustos (Questão 5)}
+Diante da heterocedasticidade detectada, o modelo foi reestimado utilizando erros-padrão robustos (HC1).
+
+\textbf{Análise de Robustez:}
+Ao comparar com o modelo tradicional, observou-se que os coeficientes permaneceram idênticos (como esperado), mas os erros-padrão foram ajustados. Algumas variáveis tiveram seus erros-padrão aumentados, enquanto outras diminuíram.
+Apesar das alterações nos erros-padrão, a significância estatística das principais variáveis de interesse (como os níveis mais altos de instrução) manteve-se inalterada a 5\% de significância. Isso sugere que as conclusões econômicas do modelo são robustas à presença de heterocedasticidade.
+
+\newpage
+
+\subsection{Previsão de Salário-Hora (Questão 6)}
+Utilizou-se o modelo para prever o salário de um indivíduo com o seguinte perfil: 30 anos, mulher, superior completo, setor de informação/comunicação, residente em RM, não branca, urbana e formal.
+
+\textbf{Resultados da Previsão:}
+\begin{itemize}
+    \item \textbf{Salário-Hora Previsto:} R\$ 19,67
+    \item \textbf{Média da Amostra:} R\$ 19,59
+\end{itemize}
+
+O salário previsto para este perfil específico ficou ligeiramente acima da média amostral (+0,4\%). Este exercício demonstra a utilidade da regressão para realizar previsões condicionais, ajustando a estimativa com base nas características individuais, o que é superior ao uso simples da média incondicional.
+
+\section{Conclusões}
+
+A análise econométrica permitiu identificar determinantes claros para os salários em Minas Gerais. Confirmou-se a teoria do capital humano, onde tanto a educação quanto a experiência (idade) exercem impacto positivo e significativo sobre os rendimentos. A educação apresenta retornos crescentes, enquanto a experiência segue um ciclo de vida côncavo.
+
+A importância da modelagem múltipla ficou evidente ao corrigir o viés de variável omitida observado na análise simples. Além disso, os diagnósticos de resíduos apontaram a necessidade de correções para heterocedasticidade, garantindo a validade da inferência estatística. O modelo final mostrou-se robusto e capaz de gerar previsões consistentes com a realidade observada.
+
+\end{document}
+

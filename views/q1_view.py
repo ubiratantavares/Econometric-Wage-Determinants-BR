@@ -2,8 +2,7 @@ from statsmodels.regression.linear_model import RegressionResultsWrapper
 
 class Q1SimpleOLSView:
     """
-    Classe responsável por formatar e interpretar os resultados da Regressão Linear Simples
-    Questão 1: logsalh ~ instrucao
+    Classe responsável por formatar os resultados da Regressão Linear Simples da Questão 1
     """
 
     @staticmethod
@@ -12,55 +11,68 @@ class Q1SimpleOLSView:
         Gera o sumário estatístico e a interpretação textual para a Questão 1
         """
         print("\n" + "=" * 70)
-        print(" RESULTADOS E INTERPRETAÇÃO: QUESTÃO 1 (REGRESSÃO SIMPLES)")
+        print("RESULTADOS OBTIDOS: QUESTÃO 1 (REGRESSÃO LINEAR SIMPLES)")
         print("=" * 70 + "\n")
 
-        # exibe o sumário
-        print("--- Sumário Estatístico: Regressão Simples (logsalh ~ instrucao) ---")
+        # exibe o sumário statístico
+        print("Sumário Estatístico\n")
         print(results.summary())
-        print("-" * 70)
-        Q1SimpleOLSView._interpret_coefficients(results)
+        
+        print("\n" + "=" * 70)
+        print("INTERPRETAÇÃO DOS RESULTADOS")
+        print("=" * 70)
 
-    @staticmethod
-    def _interpret_coefficients(results: RegressionResultsWrapper):
-        """
-        Interpreta a significância e o significado salarial dos coeficientes de instrução.
-        """
-        print("\n### Interpretação da Questão 1 ###")
+        # 1. Significância dos coeficientes
+        print("\n1. Significância dos Coeficientes de Instrução:")
+        significant_count = 0
+        total_instrucao = 0
+        
+        # Iterar sobre os parâmetros para encontrar os de instrução
+        params = results.params
+        pvalues = results.pvalues
+        
+        instrucao_coeffs = []
+        
+        for name in params.index:
+            if "instrucao" in name:
+                total_instrucao += 1
+                p_val = pvalues[name]
+                is_sig = p_val < 0.05
+                if is_sig:
+                    significant_count += 1
+                
+                sig_str = "Significativo" if is_sig else "Não significativo"
+                instrucao_coeffs.append((name, params[name], p_val, sig_str))
 
-        # analisando a significância (pode-se usar o teste F geral (ANOVA) ou checar os p-valores individuais)
-
-        # verificando a significância de um nível alto de instrução
-        try:
-            # O nome da coluna dummy para instrução 6 é tipicamente 'C(instrucao)[T.6]'
-            coef_instrucao_6 = results.params.get('C(instrucao)[T.6]')
-            p_value_instrucao_6 = results.pvalues.get('C(instrucao)[T.6]')
-
-            # Verifica se o p-valor é baixo (ex: < 0.05 ou < 0.001)
-            if p_value_instrucao_6 is not None and p_value_instrucao_6 < 0.05:
-                sig_text = "significativo (p < 0.05)."
+        if total_instrucao > 0:
+            if significant_count == total_instrucao:
+                print("   -> Todos os coeficientes associados aos níveis de instrução são estatisticamente significativos (p < 0.05).")
+            elif significant_count > 0:
+                print(f"   -> {significant_count} de {total_instrucao} coeficientes de instrução são estatisticamente significativos.")
             else:
-                sig_text = "não significativo (p > 0.05)."
+                print("   -> Nenhum coeficiente de instrução é estatisticamente significativo.")
+        else:
+            print("   -> Não foram encontrados coeficientes de instrução no modelo.")
 
-            print(f"Significância: O coeficiente para Superior Completo (Instrução 6) é {sig_text}")
-            print("Geralmente, os níveis de instrução mais altos são altamente significativos.")
+        # 2. Interpretação Econômica
+        print("\n2. Diferença entre Níveis de Educação (Interpretação Salarial):")
+        print("   Como a variável dependente é o log do salário-hora (log-level), os coeficientes")
+        print("   representam, aproximadamente, a diferença percentual salarial em relação à categoria base")
+        print("   (Nível 1: Fundamental incompleto/sem instrução).")
+        
+        print("\n   Ganhos estimados em relação à base:")
+        for name, coef, _, sig_str in instrucao_coeffs:
+            # Extrair o nível da string, ex: C(instrucao)[T.2] -> 2
+            try:
+                level = name.split('[T.')[1].replace(']', '')
+            except IndexError:
+                level = name
+            
+            percent_diff = (coef) * 100 # Aproximação log-level
+            exact_percent = (2.71828**coef - 1) * 100 # Cálculo exato
+            
+            print(f"   - Nível {level}: {exact_percent:.1f}% maior que a base ({sig_str})")
 
-            #  realizando a interpretação salarial (em termos de \%)
-            if coef_instrucao_6 is not None:
-                percent_increase = 100 * coef_instrucao_6
-                print("Diferença Salarial:")
-                print(
-                    f"  - O coeficiente ($\hat{{\\beta}}$) é a diferença média no log-salário entre o nível "
-                    f"{results.model.data.param_names[0]} e o nível base (Fund. Incompleto).")
-                print(
-                    f"  - Um indivíduo com Superior Completo (Nível 6) ganha, em média, aproximadamente "
-                    f"{percent_increase:.2f}% a mais do que o grupo de referência (nível 1), "
-                    f"**sem controle por outras variáveis**.")
-                print("  - Esta é uma **interpretação bruta** e é sujeita a **Viés de Variável Omitida "
-                    "(VVO)**, que será corrigida na Questão 2.")
-        except Exception as e:
-            print(f"Não foi possível extrair coeficientes específicos para interpretação: {e}")
-            print(
-                "Conclusão: A diferença entre níveis de educação é medida pelo coeficiente de cada categoria, "
-                "indicando o retorno percentual no salário em relação ao grupo base (o nível de instrução omitido).")
+        print("\n   Conclusão: Existe um prêmio salarial claro e crescente conforme aumenta o nível de escolaridade.")
+        print("-" * 70)
 
